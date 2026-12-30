@@ -1,0 +1,26 @@
+services:
+  enfilade-server:
+    image: ${ENFILADE_IMAGE:-ghcr.io/enfilade-music/enfilade-server:latest}
+    container_name: enfilade-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ENFILADE_LISTEN_ADDR: ${ENFILADE_LISTEN_ADDR:-:8080}
+      ENFILADE_LOG_LEVEL: ${ENFILADE_LOG_LEVEL:-info}
+      ENFILADE_LOG_FORMAT: ${ENFILADE_LOG_FORMAT:-json}
+      ENFILADE_DB_PATH: ${ENFILADE_DB_PATH:-/data/enfilade.db}
+      ENFILADE_CACHE_DIR: ${ENFILADE_CACHE_DIR:-/cache}
+    volumes:
+      - enfilade-data:/data
+      - enfilade-cache:/cache
+      - ${ENFILADE_MUSIC_DIR:-./music}:/music:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  enfilade-data:
+  enfilade-cache:
