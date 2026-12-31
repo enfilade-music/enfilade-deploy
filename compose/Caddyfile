@@ -1,0 +1,15 @@
+# Replace with your domain (DNS A/AAAA pointing to this VPS)
+{$ENFILADE_DOMAIN:music.example.com} {
+	encode zstd gzip
+
+	# Long-lived audio streams and Range requests: disable response buffering.
+	reverse_proxy 127.0.0.1:8080 {
+		flush_interval -1
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+}
