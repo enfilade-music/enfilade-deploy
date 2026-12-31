@@ -25,6 +25,23 @@ services:
       timeout: 5s
       retries: 3
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: enfilade-caddy
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      ENFILADE_DOMAIN: ${ENFILADE_DOMAIN:-music.example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      enfilade-server:
+        condition: service_healthy
+
 volumes:
   enfilade-data:
   enfilade-cache:
+  caddy-data:
+  caddy-config:

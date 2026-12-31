@@ -35,19 +35,21 @@ Set in `.env`:
 - `ENFILADE_ADMIN_PASSWORD=<strong-password>`
 - `ENFILADE_MASTER_KEY=<generated-base64-key>`
 - `ENFILADE_CORS_ORIGINS=https://your-web-origin.example.com` *(optional; leave empty when serving behind the same origin)*
+- `ENFILADE_DOMAIN=music.example.com` *(domain with an A/AAAA record pointing to this host; used by Caddy)*
 
-### 4. Start `enfilade-server`
+### 4. Start `enfilade-server` and Caddy
 ```bash
 docker compose -f compose/compose.yaml --env-file .env up -d
 curl -fsS http://127.0.0.1:8080/health/ready
 ```
 
 ### 5. Enable HTTPS with Caddy
-Install Caddy on the host, copy `compose/Caddyfile` to `/etc/caddy/Caddyfile`, replace `music.example.com` with your domain, and reload:
+The Compose stack includes a `caddy` service using the official `caddy:2-alpine` image and `compose/Caddyfile`. It binds ports 80/443 on the host, obtains a Let's Encrypt certificate for `ENFILADE_DOMAIN`, and proxies to `127.0.0.1:8080`. Make sure ports 80 and 443 are reachable from the internet, then check:
 ```bash
-sudo systemctl reload caddy
+docker logs -f enfilade-caddy
 curl -fsS https://music.example.com/api/v1/server/info
 ```
+If you already run Caddy on the host, disable the `caddy` Compose service and use `compose/Caddyfile` with your host installation instead.
 
 ### 6. Register `/music` and start the first scan
 Log in via `enfilade-web` / `enfilade-mobile` (using `https://music.example.com`) or call the API:
